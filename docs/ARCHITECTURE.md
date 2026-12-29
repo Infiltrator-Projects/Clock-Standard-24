@@ -1,32 +1,9 @@
-# Standard 24-Hour Clock — architecture and source boundaries
+# How the clock works
 
-## Current source ownership
+The [entry points](../src/provider.cpp) expose immutable metadata and two callbacks. The provider validates input before calculating a reading. The [formatter](../src/format.hpp) measures the UTF-8 bytes before committing any output. A buffer needs the entire label plus its final zero byte. Failed calls preserve the previous buffer and length.
 
-This repository now contains a local, independently buildable **copy** of provider `standard-24`. `src/provider.c` contains the selected native ABI adapter. The other files under `src/` contain only reached supporting implementation definitions; `include/` contains the required Common ABI headers and this provider's build configuration.
+[Clock rules](../src/clock.hpp) select the next visible transition from the supplied instant. Timers are positive integral milliseconds. All evaluation state is private to the call. There is no heap, file access, global locale or background polling thread.
 
-The original implementation, combined build and installed package remain in Common. Nothing is deleted from Common, and no current package ownership is changed.
+The clock obtains the local civil-day phase, floors it to an ordinary second, and divides by 3600 for the hour, by 60 modulo 60 for minutes, and modulo 60 for seconds. It schedules the next second or minute boundary with upward millisecond rounding. Numeric output is independent of the locale argument.
 
-## Copied shared code
-
-Required shared helpers are copied locally, including arithmetic, date coordinates, localization or ICU bridging where this provider uses them. Multiple provider repositories intentionally contain their own copies of these helpers. Combined implementation files were selected and reduced to this provider's reachable operations and data; unrelated executable provider implementations are excluded.
-
-Public ABI declarations preserve compatibility with existing consumers. Private selector numeric values are retained where needed, while the other private selectors are removed. No other provider is registered or exported by this module.
-
-## Native resource contract
-
-- **Stable identity:** `standard-24`, kind `clock`, canonical name `Standard 24-Hour Clock`.
-- **Metadata entry:** `infiltratr_temporal_resource_metadata_v1`.
-- **Executable entry:** `infiltratr_temporal_clock_provider_v1`.
-- **Canonical file:** `Standard 24-Hour Clock.so`.
-- **Native directory:** `/System/Resources/Clocks`.
-- **Consumers:** Common's validated loader, used by Calendar, Files, System Settings and other compatible clients.
-- **Failure boundaries:** a missing or invalid provider is unavailable; it must not be replaced by a different provider or alter canonical instants.
-- **Trust boundary:** native module code executes in the loading process and is intended for trusted installed resources.
-
-## Build and packaging
-
-The local `Makefile` builds one canonically named shared object directly from this repository, with hidden helper symbols and only the two versioned native entry points exported. It requires no Common checkout, Common archive, sibling resource repository or source download.
-
-The existing Common resource package continues to own the installed path. An independent installer, package handover, release workflow and published release are separate work. This source copy does not claim those steps are complete.
-
-See [provenance](../SOURCE.md), [file manifest](../SOURCE-MANIFEST.json), [model](MODEL.md) and [validation](VALIDATION.md).
+[The ABI check](../tools/check-elf.sh) fails the build on unexpected exports, imports, shared libraries or startup hooks. The final Debian payload is extracted and tested again.

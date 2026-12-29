@@ -1,42 +1,19 @@
-# Standard 24-Hour Clock — computational and historical model
+# Reading the Standard 24-Hour Clock
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `standard-24` |
-| Resource kind | `clock` |
-| Canonical compiled name | `Standard 24-Hour Clock.so` |
-| Intended installation | `/System/Resources/Clocks/Standard 24-Hour Clock.so` |
+Hours are 00 through 23, minutes and seconds 00 through 59. Midnight rolls from 23:59:59 to 00:00:00. Each field is displayed using two digits.
 
-## Maintained model
+Noon is 12:00:00. 6:45:09 PM is 18:45:09. With seconds hidden the latter is 18:45. Vertical presentation uses line breaks between fields.
 
-Explicit locale-independent numeric 24-hour conventional civil-clock formatting over the representable instant domain.
+## Calculation
 
-## Historical scope / fidelity limitation
+The clock obtains the local civil-day phase, floors it to an ordinary second, and divides by 3600 for the hour, by 60 modulo 60 for minutes, and modulo 60 for seconds. It schedules the next second or minute boundary with upward millisecond rounding. Numeric output is independent of the locale argument.
 
-**Implemented interpretation:** Conventional 24-hour clock.
+## Limits
 
-**Fidelity boundary:** Uses modern UTC-offset civil time, not reconstructed historical local clock standards.
+The host supplies the civil offset. The clock always uses two ASCII digits for each field, independent of language. It does not consult a time-zone database.
 
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
+## Background
 
-## Observable behaviour
+The modern 24-hour convention provides unambiguous daily time notation, widely used in transport, computing and civil schedules.
 
-The clock owns both its notation and next-visible-tick scheduling. It does not require user-supplied geographic coordinates for its stated model. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source provenance
-
-The original Common 1.19.78 extraction is historical evidence. Current builds use the authoritative pinned Common submodule. See [source record](../SOURCE.md) and [recorded results](../VALIDATION-RESULTS.json). The operational model, worked examples and limitations are maintained in [GUIDE.json](GUIDE.json).
+The model is implemented in [clock.hpp](../src/clock.hpp) and checked separately in [reference.hpp](../tests/reference.hpp).
