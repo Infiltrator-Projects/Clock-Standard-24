@@ -2,11 +2,8 @@
 
 Twenty-four-hour notation labels the civil day continuously from midnight. It avoids the ambiguity of an unqualified hour in twelve-hour notation. Its use for civil schedules differs from astronomical conventions in which the day can start at noon.
 
-The InfiltratorOS clock resource `standard-24` implements the [Standard 24-Hour Clock reference](docs/reference/README.md). The reference covers the selected historical convention, calculations, numerical limits, worked examples, vocabulary, public interface and sources.
+The InfiltratorOS clock resource `standard-24` implements the rules in the [Standard 24-Hour Clock manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
-- [Offline reconstruction and independent testing](docs/reference/REBUILD.md)
-- [Feature and evidence register](docs/reference/COVERAGE.md)
-- [Illustrated reading guide](docs/GUIDE.pdf)
 - [Source history](SOURCE.md)
 
 ## Build and verify
