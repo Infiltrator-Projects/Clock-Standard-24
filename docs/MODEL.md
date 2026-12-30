@@ -1,19 +1,7 @@
-# Reading the Standard 24-Hour Clock
+# Standard 24-Hour Clock · model
 
-Hours are 00 through 23, minutes and seconds 00 through 59. Midnight rolls from 23:59:59 to 00:00:00. Each field is displayed using two digits.
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-Noon is 12:00:00. 6:45:09 PM is 18:45:09. With seconds hidden the latter is 18:45. Vertical presentation uses line breaks between fields.
+Twenty-four-hour notation labels the civil day continuously from midnight. It avoids the ambiguity of an unqualified hour in twelve-hour notation. Its use for civil schedules differs from astronomical conventions in which the day can start at noon.
 
-## Calculation
-
-The clock obtains the local civil-day phase, floors it to an ordinary second, and divides by 3600 for the hour, by 60 modulo 60 for minutes, and modulo 60 for seconds. It schedules the next second or minute boundary with upward millisecond rounding. Numeric output is independent of the locale argument.
-
-## Limits
-
-The host supplies the civil offset. The clock always uses two ASCII digits for each field, independent of language. It does not consult a time-zone database.
-
-## Background
-
-The modern 24-hour convention provides unambiguous daily time notation, widely used in transport, computing and civil schedules.
-
-The model is implemented in [clock.hpp](../src/clock.hpp) and checked separately in [reference.hpp](../tests/reference.hpp).
+Use the local phase P. Divide by one million, dropping the remainder, to get s. Compute h=floor(s/3600), m=floor(s/60) mod 60 and second=s mod 60. The visible unit is 60000000 microseconds in ordinary mode or 1000000 in fine mode. The inverse gives an interval beginning at 3600h+60m+second on the selected local day.
