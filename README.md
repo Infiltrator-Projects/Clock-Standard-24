@@ -23,3 +23,7 @@ The portable resource is `build/Standard 24-Hour Clock.so`. Use `make deb` in a 
 ## Model boundary
 
 This is a wall reading for the supplied offset. The calling system resolves the zone at the instant and handles forward gaps and repeated hours. Two instants can have the same face during a rollback. A time string alone cannot identify the original instant.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Clocks/Standard 24-Hour.so` and `/System/Resources/Manuals/Clocks/Standard 24-Hour.pdf`. The package identifier remains `clock-standard-24`.
